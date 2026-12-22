@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HawkesLOB Research Console</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">H</div>
+      <div>
+        <strong>HawkesLOB</strong>
+        <span>Research Console</span>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Primary navigation">
+      <button class="nav-item active" data-view="overview"><span class="nav-icon">▦</span><span>Overview</span></button>
+      <button class="nav-item" data-view="orderflow"><span class="nav-icon">⌁</span><span>Order Flow</span></button>
+      <button class="nav-item" data-view="liquidity"><span class="nav-icon">≋</span><span>Liquidity</span></button>
+      <button class="nav-item" data-view="matching"><span class="nav-icon">⇄</span><span>Matching Engine</span></button>
+      <button class="nav-item" data-view="advanced"><span class="nav-icon">∑</span><span>Advanced Math</span></button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="engine-status">
+        <span class="status-dot"></span>
+        <div><span>Engine status</span><strong>Operational</strong></div>
+      </div>
+      <button class="icon-button" id="themeButton" title="Toggle theme" aria-label="Toggle theme">◐</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">STOCHASTIC MARKET LAB</p>
+        <h1 id="pageTitle">System Overview</h1>
+      </div>
+      <div class="topbar-actions">
+        <button class="secondary-button" id="loadCsvButton">Load CSV</button>
+        <button class="primary-button" id="runButton"><span class="run-icon">▶</span> Run experiment</button>
+      </div>
+    </header>
+
+    <section class="content">
+      <section class="view active" id="view-overview">
+        <div class="kpi-grid overview-kpis">
+          <article class="kpi-card">
+            <div class="kpi-heading"><span>Event intensity</span><span class="trend positive">+4.2%</span></div>
+            <strong id="eventRate">—</strong><span class="kpi-unit">events / time unit</span>
+            <canvas class="sparkline" id="eventSparkline"></canvas>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-heading"><span>Mid-price</span><span class="trend neutral">stable</span></div>
+            <strong id="midPrice">—</strong><span class="kpi-unit">index points</span>
+            <canvas class="sparkline" id="priceSparkline"></canvas>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-heading"><span>Realized variance</span><span class="trend positive">-1.8%</span></div>
+            <strong id="variance">—</strong><span class="kpi-unit">per event interval</span>
+            <canvas class="sparkline" id="varianceSparkline"></canvas>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-heading"><span>Mean spread</span><span class="status-badge">LIQUID</span></div>
+            <strong id="meanSpread">—</strong><span class="kpi-unit">queue units</span>
+            <canvas class="sparkline" id="spreadSparkline"></canvas>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="panel chart-panel">
+            <div class="panel-header">
+              <div><p class="panel-kicker">SEED COMPARISON</p><h2>Event intensity</h2></div>
+              <div class="segmented" aria-label="Chart metric">
+                <button class="active" data-metric="eventRate">Rate</button>
+                <button data-metric="meanSpread">Spread</button>
+              </div>
+            </div>
+            <canvas id="mainChart" height="280"></canvas>
+          </article>
+
+          <article class="panel liquidity-panel">
+            <div class="panel-header">
+              <div><p class="panel-kicker">LIQUIDITY STATE</p><h2>Queue balance</h2></div>
+              <span class="live-label"><i></i> 5 seeds</span>
+            </div>
+            <div class="balance-list">
+              <div class="balance-row"><div class="balance-label"><span>Bid queue</span><strong id="bidQueue">—</strong></div><div class="balance-track"><span class="bid-fill" id="bidFill"></span></div></div>
+              <div class="balance-row"><div class="balance-label"><span>Ask queue</span><strong id="askQueue">—</strong></div><div class="balance-track"><span class="ask-fill" id="askFill"></span></div></div>
+            </div>
+            <div class="imbalance-ring"><div class="ring" id="imbalanceRing"><div><strong id="imbalanceValue">—</strong><span>imbalance</span></div></div></div>
+          </article>
+
+          <article class="panel excitation-panel">
+            <div class="panel-header">
+              <div><p class="panel-kicker">CROSS-EXCITATION</p><h2>Intensity matrix</h2></div>
+              <span class="matrix-scale">0 — 0.20</span>
+            </div>
+            <div class="heatmap" id="heatmap" aria-label="Excitation matrix"></div>
+            <div class="channel-labels"><span>BUY MKT</span><span>SELL MKT</span><span>BUY LIM</span><span>SELL LIM</span><span>BID CAN</span><span>ASK CAN</span></div>
+          </article>
+
+          <article class="panel results-panel">
+            <div class="panel-header">
+              <div><p class="panel-kicker">EXPERIMENT RESULTS</p><h2>Seed outcomes</h2></div>
+              <button class="text-button" id="exportButton">Export CSV ↓</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Seed</th><th>Event rate</th><th>Mid-price</th><th>Variance</th><th>Spread</th></tr></thead>
+                <tbody id="resultsBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="view-orderflow">
+        <div class="kpi-grid">
+          <article class="kpi-card"><div class="kpi-heading"><span>Buy market</span></div><strong id="buyMarketCount">—</strong><span class="kpi-unit">events / interval</span><canvas class="sparkline" id="buyMarketSpark"></canvas></article>
+          <article class="kpi-card"><div class="kpi-heading"><span>Sell market</span></div><strong id="sellMarketCount">—</strong><span class="kpi-unit">events / interval</span><canvas class="sparkline" id="sellMarketSpark"></canvas></article>
+          <article class="kpi-card"><div class="kpi-heading"><span>Inter-arrival</span></div><strong id="interArrival">—</strong><span class="kpi-unit">mean time</span><canvas class="sparkline" id="arrivalSpark"></canvas></article>
+          <article class="kpi-card"><div class="kpi-heading"><span>Cluster index</span></div><strong id="clusterIndex">—</strong><span class="kpi-unit">Fano approximation</span><canvas class="sparkline" id="clusterSpark"></canvas></article>
+        </div>
+        <div class="dashboard-grid orderflow-grid">
+          <article class="panel chart-panel">
+            <div class="panel-header"><div><p class="panel-kicker">CHANNEL ACTIVITY</p><h2>Arrival intensity</h2></div><div class="segmented"><button class="active" data-channel="all">All</button><button data-channel="market">Market</button><button data-channel="limit">Limit</button></div></div>
+            <canvas id="orderFlowChart" height="270"></canvas>
+          </article>
+          <article class="panel">
+            <div class="panel-header"><div><p class="panel-kicker">MODEL PARAMETERS</p><h2>Excitation controls</h2></div><button class="text-button" id="resetExcitation">Reset</button></div>
+            <div class="control-stack">
+              <label><span>Self-excitation <strong id="selfValue">0.20</strong></span><input id="selfExcitation" type="range" min="0" max="0.4" step="0.01" value="0.20"></label>
+              <label><span>Cross-excitation <strong id="crossValue">0.05</strong></span><input id="crossExcitation" type="range" min="0" max="0.25" step="0.01" value="0.05"></label>
+              <label><span>Decay beta <strong id="betaValue">1.80</strong></span><input id="decayBeta" type="range" min="0.5" max="5" step="0.1" value="1.80"></label>
+            </div>
+            <div class="stability-box"><span>Spectral stability</span><strong id="spectralRadius">—</strong><div class="stability-track"><i id="stabilityFill"></i></div></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="view-liquidity">
+        <div class="kpi-grid">
+          <article class="kpi-card"><div class="kpi-heading"><span>Bid depth</span></div><strong id="liqBidDepth">—</strong><span class="kpi-unit">aggregate quantity</span><canvas class="sparkline" id="bidDepthSpark"></canvas></article>
+          <article class="kpi-card"><div class="kpi-heading"><span>Ask depth</span></div><strong id="liqAskDepth">—</strong><span class="kpi-unit">aggregate quantity</span><canvas class="sparkline" id="askDepthSpark"></canvas></article>
+          <article class="kpi-card"><div class="kpi-heading"><span>Queue imbalance</span></div><strong id="liqImbalance">—</strong><span class="kpi-unit">bid / ask normalized</span><canvas class="sparkline" id="imbalanceSpark"></canvas></article>
+          <article class="kpi-card"><div class="kpi-heading"><span>Depletion probability</span></div><strong id="depletionProb">—</strong><span class="kpi-unit">within horizon</span><canvas class="sparkline" id="depletionSpark"></canvas></article>
+        </div>
+        <div class="dashboard-grid liquidity-grid">
+          <article class="panel chart-panel">
+            <div class="panel-header"><div><p class="panel-kicker">BOOK EVOLUTION</p><h2>Bid–ask queue depth</h2></div><div class="segmented"><button class="active" data-liquidity="depth">Depth</button><button data-liquidity="imbalance">Imbalance</button></div></div>
+            <canvas id="liquidityChart" height="270"></canvas>
+          </article>
+          <article class="panel">
+            <div class="panel-header"><div><p class="panel-kicker">PRICE FORMATION</p><h2>Microstructure state</h2></div><span class="live-label"><i></i> synchronized</span></div>
+            <div class="micro-grid"><div><span>Mid-price</span><strong id="liquidityMid">—</strong></div><div><span>Spread</span><strong id="liquiditySpread">—</strong></div><div><span>Microprice</span><strong id="microprice">—</strong></div><div><span>Replenishment</span><strong id="replenishment">—</strong></div></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="view-matching">
+        <div class="kpi-grid">
+          <article class="kpi-card"><div class="kpi-heading"><span>Live orders</span></div><strong id="liveOrders">—</strong><span class="kpi-unit">resting in book</span></article>
+          <article class="kpi-card"><div class="kpi-heading"><span>Executed trades</span></div><strong id="tradeCount">—</strong><span class="kpi-unit">completed matches</span></article>
+          <article class="kpi-card"><div class="kpi-heading"><span>Best bid</span></div><strong id="bestBid">—</strong><span class="kpi-unit">top-of-book</span></article>
+          <article class="kpi-card"><div class="kpi-heading"><span>Best ask</span></div><strong id="bestAsk">—</strong><span class="kpi-unit">top-of-book</span></article>
+        </div>
+        <div class="dashboard-grid matching-grid">
+          <article class="panel order-entry">
+            <div class="panel-header"><div><p class="panel-kicker">ORDER ENTRY</p><h2>Submit order</h2></div></div>
+            <div class="order-side"><button class="active" data-side="bid">Bid</button><button data-side="ask">Ask</button></div>
+            <label class="field"><span>Price</span><input id="orderPrice" type="number" value="100" min="0.01" step="0.01"></label>
+            <label class="field"><span>Quantity</span><input id="orderQuantity" type="number" value="10" min="1" step="1"></label>
+            <div class="order-types"><button class="active" data-type="limit">Limit</button><button data-type="market">Market</button></div>
+            <button class="submit-order" id="submitOrder">Submit bid</button>
+          </article>
+          <article class="panel book-panel">
+            <div class="panel-header"><div><p class="panel-kicker">LIMIT ORDER BOOK</p><h2>Price levels</h2></div><span class="live-label"><i></i> price-time</span></div>
+            <div class="book-table"><div class="book-head"><span>Bid qty</span><span>Bid</span><span>Ask</span><span>Ask qty</span></div><div id="bookRows"></div></div>
+          </article>
+          <article class="panel trade-panel">
+            <div class="panel-header"><div><p class="panel-kicker">EXECUTIONS</p><h2>Trade tape</h2></div><button class="text-button" id="clearTrades">Clear</button></div>
+            <div class="trade-table"><div class="trade-head"><span>Price</span><span>Quantity</span><span>Type</span></div><div id="tradeRows"><p class="empty-state">No trades executed</p></div></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="view-advanced">
+        <div class="kpi-grid advanced-kpis">
+          <article class="kpi-card"><div class="kpi-heading"><span>Spectral radius</span></div><strong id="advancedRadius">—</strong><span class="kpi-unit">excitation operator</span><canvas class="sparkline" id="radiusSpark"></canvas></article>
+          <article class="kpi-card"><div class="kpi-heading"><span>Latent liquidity</span></div><strong id="latentLiquidity">—</strong><span class="kpi-unit">posterior mean</span><canvas class="sparkline" id="latentSpark"></canvas></article>
+          <article class="kpi-card"><div class="kpi-heading"><span>CVaR loss</span></div><strong id="advancedCvar">—</strong><span class="kpi-unit">bps</span><canvas class="sparkline" id="cvarSpark"></canvas></article>
+          <article class="kpi-card"><div class="kpi-heading"><span>Rare-event risk</span></div><strong id="rareEventRisk">—</strong><span class="kpi-unit">depletion probability</span><canvas class="sparkline" id="rareSpark"></canvas></article>
+        </div>
+
+        <div class="advanced-grid">
+          <article class="panel advanced-chart-panel">
+            <div class="panel-header"><div><p class="panel-kicker">JUMP-DIFFUSION</p><h2>Market-state trajectory</h2></div><span class="live-label"><i></i> compound Poisson</span></div>
+            <canvas id="jumpDiffusionChart" height="260"></canvas>
+          </article>
+          <article class="panel advanced-state-panel">
+            <div class="panel-header"><div><p class="panel-kicker">MODEL DIAGNOSTICS</p><h2>Advanced status</h2></div></div>
+            <div class="diagnostic-list">
+              <div><span>Martingale residual</span><strong id="martingaleResidual">—</strong><i class="diagnostic-bar"><b id="martingaleBar"></b></i></div>
+              <div><span>Particle variance</span><strong id="particleVariance">—</strong><i class="diagnostic-bar"><b id="particleBar"></b></i></div>
+              <div><span>Transfer entropy</span><strong id="transferEntropy">—</strong><i class="diagnostic-bar"><b id="transferBar"></b></i></div>
+              <div><span>Wasserstein shift</span><strong id="wassersteinShift">—</strong><i class="diagnostic-bar"><b id="wassersteinBar"></b></i></div>
+            </div>
+          </article>
+
+          <article class="panel research-panel">
+            <div class="panel-header"><div><p class="panel-kicker">RESEARCH DISCOVERY</p><h2>Intersection catalog</h2></div><span class="matrix-scale">10 directions</span></div>
+            <div class="research-table" id="researchCatalog"></div>
+          </article>
+          <article class="panel">
+            <div class="panel-header"><div><p class="panel-kicker">NUMERICAL VERIFICATION</p><h2>Power-law memory</h2></div><span class="status-badge">CONVERGED</span></div>
+            <div class="numerics-grid">
+              <div><span>Exponent</span><strong>2.00</strong></div>
+              <div><span>Intervals</span><strong>—</strong></div>
+              <div><span>Relative error</span><strong id="powerLawError">—</strong></div>
+              <div><span>Quadrature</span><strong>Adaptive result pending</strong></div>
+            </div>
+            <canvas id="memoryKernelChart" height="150"></canvas>
+          </article>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <input type="file" id="csvInput" accept=".csv,text/csv" hidden>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

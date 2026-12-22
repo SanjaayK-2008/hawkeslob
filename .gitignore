@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa
+id_ed25519
+__pycache__/
+.pytest_cache/
+.pytest-research-temp/
+.venv/
+venv/
+node_modules/
+.DS_Store
